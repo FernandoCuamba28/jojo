@@ -1,0 +1,2836 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIG-Defesa - MozTech Systems</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Adicionando Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Adicionando SheetJS para exportação Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        :root {
+            --primary: #1a3a6c;
+            --secondary: #2c5aa0;
+            --accent: #e63946;
+            --light: #f1faee;
+            --dark: #1d3557;
+            --text: #333;
+            --gray: #6c757d;
+            --success: #2a9d8f;
+            --warning: #e9c46a;
+            --danger: #e76f51;
+            --sidebar-width: 280px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--text);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        /* Login Screen */
+        .login-container {
+            display: flex;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .login-left {
+            flex: 1;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem;
+            color: white;
+        }
+        
+        .login-right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 3rem;
+            width: 100%;
+            max-width: 450px;
+        }
+        
+        .login-logo {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .login-logo .logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            color: var(--primary);
+        }
+        
+        .login-logo .logo span {
+            color: var(--accent);
+        }
+        
+        .login-logo .logo-icon {
+            font-size: 3rem;
+        }
+        
+        .login-title {
+            text-align: center;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .login-subtitle {
+            text-align: center;
+            color: var(--gray);
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 58, 108, 0.1);
+        }
+        
+        .user-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        
+        .user-type {
+            flex: 1;
+            text-align: center;
+            padding: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .user-type.active {
+            border-color: var(--primary);
+            background: rgba(26, 58, 108, 0.05);
+        }
+        
+        .user-type i {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            box-shadow: 0 5px 15px rgba(26, 58, 108, 0.3);
+        }
+        
+        .login-btn:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+        }
+        
+        .demo-accounts {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: var(--light);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .demo-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .demo-account {
+            padding: 0.5rem 0;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .demo-account:hover {
+            color: var(--primary);
+        }
+        
+        /* Main App Container */
+        .app-main-container {
+            display: none;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            height: 80px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            height: 100%;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo span {
+            color: var(--accent);
+        }
+        
+        .logo-icon {
+            font-size: 2rem;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), #ff6b6b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+        }
+        
+        .user-details {
+            text-align: right;
+        }
+        
+        .user-role {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        /* Main App Layout */
+        .app-content {
+            display: flex;
+            flex: 1;
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--dark), #2d4a7c);
+            color: white;
+            padding: 2rem 0;
+            height: calc(100vh - 80px);
+            position: fixed;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            box-shadow: 3px 0 15px rgba(0,0,0,0.1);
+        }
+        
+        .nav-section {
+            margin-bottom: 2rem;
+        }
+        
+        .nav-title {
+            padding: 0 1.5rem;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        .nav-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 4px solid transparent;
+        }
+        
+        .nav-item:hover {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: var(--accent);
+        }
+        
+        .nav-item.active {
+            background-color: rgba(255,255,255,0.15);
+            border-left-color: var(--accent);
+        }
+        
+        .nav-item i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            margin-left: var(--sidebar-width);
+            background-color: #f5f7fa;
+            min-height: calc(100vh - 80px);
+            transition: margin-left 0.3s ease;
+        }
+        
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .dashboard-title {
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .last-update {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        /* Stats Cards */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            color: white;
+        }
+        
+        .stat-icon.primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .stat-icon.warning {
+            background: linear-gradient(135deg, var(--warning), #f4a261);
+        }
+        
+        .stat-icon.danger {
+            background: linear-gradient(135deg, var(--danger), #e63946);
+        }
+        
+        .stat-icon.success {
+            background: linear-gradient(135deg, var(--success), #2a9d8f);
+        }
+        
+        .stat-content {
+            flex: 1;
+        }
+        
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .stat-trend {
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 0.3rem;
+        }
+        
+        .trend-up {
+            color: var(--success);
+        }
+        
+        .trend-down {
+            color: var(--danger);
+        }
+        
+        /* Search Section */
+        .search-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .search-title {
+            margin-bottom: 1rem;
+            color: var(--primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .search-form {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-input {
+            flex: 1;
+            padding: 0.8rem 1rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 58, 108, 0.1);
+        }
+        
+        .search-options {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+        
+        .search-option {
+            padding: 0.5rem 1rem;
+            background: var(--light);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .search-option.active {
+            background: var(--primary);
+            color: white;
+        }
+        
+        /* Results Section */
+        .results-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            display: none;
+        }
+        
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .results-title {
+            color: var(--primary);
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+        
+        .results-count {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+        
+        .citizen-card {
+            border: 1px solid #eee;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: box-shadow 0.3s;
+        }
+        
+        .citizen-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .citizen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .citizen-name {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .citizen-id {
+            color: var(--gray);
+            font-size: 1rem;
+        }
+        
+        .alert-badge {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        .alert-high {
+            background-color: #ffebee;
+            color: var(--danger);
+            border: 1px solid #ffcdd2;
+        }
+        
+        .alert-medium {
+            background-color: #fff3e0;
+            color: var(--warning);
+            border: 1px solid #ffe0b2;
+        }
+        
+        .alert-low {
+            background-color: #e8f5e9;
+            color: var(--success);
+            border: 1px solid #c8e6c9;
+        }
+        
+        .citizen-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .detail-item {
+            margin-bottom: 0.8rem;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: var(--primary);
+            display: inline-block;
+            width: 140px;
+        }
+        
+        .criminal-record {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background-color: var(--light);
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .record-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        .record-item {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .record-item:last-child {
+            border-bottom: none;
+        }
+        
+        .record-year {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .record-description {
+            flex: 1;
+            margin-left: 1rem;
+        }
+        
+        .record-status {
+            font-size: 0.8rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+        
+        .status-active {
+            background: #ffebee;
+            color: var(--danger);
+        }
+        
+        .status-completed {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        /* Modules */
+        .modules-section {
+            margin-top: 2rem;
+        }
+        
+        .section-title {
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+        
+        .modules {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .module-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border-top: 4px solid var(--primary);
+        }
+        
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .module-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            gap: 15px;
+        }
+        
+        .module-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .module-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .module-description {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+        
+        .module-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            box-shadow: 0 4px 12px rgba(26, 58, 108, 0.3);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #d14532;
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #248f83;
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 2rem 0;
+            margin-top: auto;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+            padding: 0 2rem;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+        
+        .footer-section ul {
+            list-style: none;
+        }
+        
+        .footer-section li {
+            margin-bottom: 0.8rem;
+        }
+        
+        .footer-section a {
+            color: #ddd;
+            text-decoration: none;
+            transition: color 0.3s;
+            display: flex;
+            align-items:;
+            gap: 8px;
+        }
+        
+        .footer-section a:hover {
+            color: var(--accent);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 1.5rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.9rem;
+            color: #aaa;
+            padding: 0 2rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                padding: 0 1rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+            
+            .search-form {
+                flex-direction: column;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* Menu Toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-body {
+            padding: 1.5rem;
+        }
+        
+        /* Biometric Section */
+        .biometric-container {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .biometric-icon {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .biometric-scan {
+            width: 200px;
+            height: 200px;
+            border: 2px dashed var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .biometric-scan::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: conic-gradient(var(--primary) 0%, transparent 20%);
+            animation: rotate 2s linear infinite;
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .biometric-scan-inner {
+            width: 180px;
+            height: 180px;
+            background: white;
+            border-radius: 50%;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--primary);
+        }
+
+        /* Reports Section */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .report-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            border-left: 4px solid var(--primary);
+        }
+
+        .report-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .report-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .report-title {
+            font-size: 1.2rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .report-description {
+            color: var(--gray);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+        }
+
+        /* Settings Section */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .settings-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+        }
+
+        .settings-title {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: 500;
+            color: var(--text);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(26px);
+        }
+
+        /* Alerts Section */
+        .alerts-grid {
+            display: grid;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .alert-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            border-left: 4px solid var(--danger);
+        }
+
+        .alert-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .alert-card.info {
+            border-left-color: var(--primary);
+        }
+
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .alert-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .alert-time {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .alert-description {
+            color: var(--text);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .alert-priority {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #ffebee;
+            color: var(--danger);
+        }
+
+        .priority-medium {
+            background: #fff3e0;
+            color: var(--warning);
+        }
+
+        .priority-low {
+            background: #e8f5e9;
+            color: var(--success);
+        }
+        
+        /* NOVOS ESTILOS PARA GRÁFICOS E RELATÓRIOS */
+        
+        /* Estilos para seção de gráficos */
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+        
+        .chart-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            height: 350px;
+            position: relative;
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .chart-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chart-wrapper {
+            height: 280px;
+            position: relative;
+        }
+        
+        /* Estilos para relatórios em Excel */
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 1rem;
+        }
+        
+        .download-btn {
+            background: linear-gradient(135deg, #1d6f42, #2a9d8f);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #2a9d8f, #1d6f42);
+            box-shadow: 0 4px 12px rgba(42, 157, 143, 0.3);
+        }
+        
+        /* Responsividade para gráficos */
+        @media (max-width: 768px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-card {
+                height: 300px;
+            }
+            
+            .chart-wrapper {
+                height: 230px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-container" id="loginContainer">
+        <div class="login-left">
+            <div class="welcome-content">
+                <h1 style="font-size: 2.5rem; margin-bottom: 1rem;">SIG-Defesa</h1>
+                <p style="font-size: 1.2rem; margin-bottom: 2rem;">Sistema Integrado de Gestão para Defesa e Segurança Nacional</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+                    <div>
+                        <h3><i class="fas fa-shield-alt"></i> Segurança Nacional</h3>
+                        <p>Proteção e gestão de informações sensíveis</p>
+                    </div>
+                    <div>
+                        <h3><i class="fas fa-database"></i> Base de Dados Central</h3>
+                        <p>Integração de dados entre instituições</p>
+                    </div>
+                    <div>
+                        <h3><i class="fas fa-chart-line"></i> Análise em Tempo Real</h3>
+                        <p>Monitoramento e alertas inteligentes</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="login-right">
+            <div class="login-card">
+                <div class="login-logo">
+                    <div class="logo">
+                        <i class="fas fa-shield-alt logo-icon"></i>
+                        <div>SIG-<span>Defesa</span></div>
+                    </div>
+                </div>
+                
+                <h2 class="login-title">Bem-vindo de Volta</h2>
+                <p class="login-subtitle">Entre com suas credenciais para acessar o sistema</p>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label class="form-label">Nome de Utilizador</label>
+                        <input type="text" class="form-input" id="username" placeholder="Digite seu username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Palavra-passe</label>
+                        <input type="password" class="form-input" id="password" placeholder="Digite sua senha" required>
+                    </div>
+                    
+                    <!-- <div class="form-group">
+                        <label class="form-label">Tipo de Utilizador</label>
+                        <div class="user-type-selector">
+                            <div class="user-type active" data-role="admin">
+                                <i class="fas fa-user-shield"></i>
+                                <div>Administrador</div>
+                            </div>
+                            <div class="user-type" data-role="operator">
+                                <i class="fas fa-user-tie"></i>
+                                <div>Operador</div>
+                            </div>
+                            <div class="user-type" data-role="viewer">
+                                <i class="fas fa-user"></i>
+                                <div>Visualizador</div>
+                            </div>
+                        </div>
+                    </div> -->
+                    
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Entrar no Sistema
+                    </button>
+                </form>
+                
+                <!-- <div class="demo-accounts">
+                    <div class="demo-title">Contas de Demonstração (Clique para usar):</div>
+                    <div class="demo-account" data-user="admin" data-pass="admin123">
+                        <strong>Administrador:</strong> admin / admin123
+                    </div>
+                    <div class="demo-account" data-user="operador" data-pass="operador123">
+                        <strong>Operador:</strong> operador / operador123
+                    </div>
+                    <div class="demo-account" data-user="visualizador" data-pass="visual123">
+                        <strong>Visualizador:</strong> visualizador / visual123
+                    </div>
+                </div> -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="app-main-container" id="appContainer">
+        <!-- Header -->
+        <header>
+            <div class="header-content">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo">
+                    <i class="fas fa-shield-alt logo-icon"></i>
+                    <div>SIG-<span>Defesa</span></div>
+                </div>
+                <div class="user-info">
+                    <div class="user-details">
+                        <div id="currentUserName">João Jorge</div>
+                        <div class="user-role" id="currentUserRole">PRM - Maputo | Nível 3</div>
+                    </div>
+                    <div class="user-avatar" id="userAvatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Sair
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- App Content -->
+        <div class="app-content">
+            <!-- Sidebar -->
+            <div class="sidebar" id="sidebar">
+                <div class="nav-section">
+                    <div class="nav-title">Principal</div>
+                    <div class="nav-item active" data-section="dashboard">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </div>
+                    <div class="nav-item" data-section="search">
+                        <i class="fas fa-search"></i>
+                        <span>Consulta de Cidadãos</span>
+                    </div>
+                    <div class="nav-item" data-section="reports">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Relatórios</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Módulos</div>
+                    <div class="nav-item" data-section="identification">
+                        <i class="fas fa-id-card"></i>
+                        <span>Identificação</span>
+                    </div>
+                    <div class="nav-item" data-section="criminal-records">
+                        <i class="fas fa-gavel"></i>
+                        <span>Antecedentes</span>
+                    </div>
+                    <div class="nav-item" data-section="warrants">
+                        <i class="fas fa-file-contract"></i>
+                        <span>Mandados</span>
+                    </div>
+                    <div class="nav-item" data-section="biometrics">
+                        <i class="fas fa-fingerprint"></i>
+                        <span>Biometria</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Sistema</div>
+                    <div class="nav-item" data-section="alerts">
+                        <i class="fas fa-bell"></i>
+                        <span>Alertas</span>
+                        <span class="alert-badge alert-high">3</span>
+                    </div>
+                    <div class="nav-item" data-section="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Configurações</span>
+                    </div>
+                    <div class="nav-item" data-section="help">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Ajuda</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="main-content" id="mainContent">
+                <!-- Dashboard Section -->
+                <div class="content-section active" id="dashboard-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Dashboard Principal</h1>
+                        <div class="last-update">Última atualização: Hoje, 19:00 PM</div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number">1,247</div>
+                                <div class="stat-label">Consultas Hoje</div>
+                                <div class="stat-trend trend-up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>12% desde ontem</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon warning">
+                                <i class="fas fa-file-contract"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number">38</div>
+                                <div class="stat-label">Mandados Ativos</div>
+                                <div class="stat-trend trend-up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>3 novos</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon danger">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number">12</div>
+                                <div class="stat-label">Alertas de Alto Risco</div>
+                                <div class="stat-trend trend-down">
+                                    <i class="fas fa-arrow-down"></i>
+                                    <span>2 resolvidos</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon success">
+                                <i class="fas fa-server"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number">94%</div>
+                                <div class="stat-label">Sistema Operacional</div>
+                                <div class="stat-trend">
+                                    <i class="fas fa-minus"></i>
+                                    <span>Estável</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Search Section -->
+                    <div class="search-section">
+                        <h2 class="search-title">Consulta de Cidadão</h2>
+                        <div class="search-form">
+                            <input type="text" class="search-input" id="searchInput" placeholder="Digite o BI/NUIT, nome ou dados biométricos...">
+                            <button class="btn btn-primary" id="searchBtn">
+                                <i class="fas fa-search"></i>
+                                <span>Pesquisar</span>
+                            </button>
+                        </div>
+                        <div class="search-options">
+                            <div class="search-option active" data-type="all">Todos os campos</div>
+                            <div class="search-option" data-type="bi">BI/NUIT</div>
+                            <div class="search-option" data-type="name">Nome</div>
+                            <div class="search-option" data-type="biometric">Biometria</div>
+                        </div>
+                    </div>
+
+                    <!-- Results Section -->
+                    <div class="results-section" id="resultsSection">
+                        <div class="results-header">
+                            <h2 class="results-title">Resultados da Pesquisa</h2>
+                            <div class="results-count">1 resultado encontrado</div>
+                        </div>
+                        
+                        <div class="citizen-card">
+                            <div class="citizen-header">
+                                <div>
+                                    <div class="citizen-name">Elton Mbangui <span class="alert-badge alert-high">ALTO RISCO</span></div>
+                                    <div class="citizen-id">BI: 1102345678A | NUIT: 123456789</div>
+                                </div>
+                                <div>
+                                    <button class="btn btn-outline" id="printBtn">
+                                        <i class="fas fa-print"></i>
+                                        Imprimir
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="citizen-details">
+                                <div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Data de Nascimento:</span> 15/08/1985
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Gênero:</span> Masculino
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Naturalidade:</span> Maputo
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Estado Civil:</span> Solteiro
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Nacionalidade:</span> Moçambicana
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Profissão:</span> Motorista
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Morada:</span> Zona Verde, Maputo
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Contacto:</span> +258 84 123 4567
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="criminal-record">
+                                <h3 class="record-title">Antecedentes Criminais</h3>
+                                <div class="record-item">
+                                    <span class="record-year">2019</span>
+                                    <span class="record-description">Chapada na professora (Condenado: 5 anos)</span>
+                                    <span class="record-status status-completed">Cumprida</span>
+                                </div>
+                                <div class="record-item">
+                                    <span class="record-year">2021</span>
+                                    <span class="record-description">Posse ilegal de arma (Condenado: 2 anos)</span>
+                                    <span class="record-status status-completed">Cumprida</span>
+                                </div>
+                                <div class="record-item">
+                                    <span class="record-year">2023</span>
+                                    <span class="record-description">Violação de liberdade condicional</span>
+                                    <span class="record-status status-active">Mandado Ativo</span>
+                                </div>
+                                <div class="record-item">
+                                    <span class="record-year">2023</span>
+                                    <span class="record-description">Violação de menores</span>
+                                    <span class="record-status status-active">Mandado Ativo</span>
+                                </div>
+                            </div>
+                            
+                            <div class="action-buttons">
+                                <button class="btn btn-primary" id="biometricBtn">
+                                    <i class="fas fa-fingerprint"></i>
+                                    Ver Biometria
+                                </button>
+                                <button class="btn btn-outline" id="reportBtn">
+                                    <i class="fas fa-file-pdf"></i>
+                                    Emitir Relatório
+                                </button>
+                                <button class="btn btn-danger" id="alertBtn">
+                                    <i class="fas fa-bell"></i>
+                                    Alertar Unidades
+                                </button>
+                                <button class="btn btn-success" id="trackBtn">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Rastrear Movimentos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modules Section -->
+                    <div class="modules-section">
+                        <h2 class="section-title">Módulos do Sistema</h2>
+                        <div class="modules">
+                            <div class="module-card">
+                                <div class="module-header">
+                                    <div class="module-icon">
+                                        <i class="fas fa-id-card"></i>
+                                    </div>
+                                    <div class="module-title">Identificação</div>
+                                </div>
+                                <div class="module-description">
+                                    Sistema de identificação de cidadãos com verificação biométrica e cruzamento de dados entre instituições.
+                                </div>
+                                <div class="module-actions">
+                                    <button class="btn btn-primary">
+                                        <i class="fas fa-play"></i>
+                                        Acessar
+                                    </button>
+                                    <button class="btn btn-outline">
+                                        <i class="fas fa-info-circle"></i>
+                                        Detalhes
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="module-card">
+                                <div class="module-header">
+                                    <div class="module-icon">
+                                        <i class="fas fa-gavel"></i>
+                                    </div>
+                                    <div class="module-title">Antecedentes</div>
+                                </div>
+                                <div class="module-description">
+                                    Consulta integrada de registros criminais em todas as instituições nacionais com histórico completo.
+                                </div>
+                                <div class="module-actions">
+                                    <button class="btn btn-primary">
+                                        <i class="fas fa-play"></i>
+                                        Acessar
+                                    </button>
+                                    <button class="btn btn-outline">
+                                        <i class="fas fa-info-circle"></i>
+                                        Detalhes
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="module-card">
+                                <div class="module-header">
+                                    <div class="module-icon">
+                                        <i class="fas fa-file-contract"></i>
+                                    </div>
+                                    <div class="module-title">Mandados</div>
+                                </div>
+                                <div class="module-description">
+                                    Gestão centralizada de mandados de captura com alertas em tempo real para todas as unidades.
+                                </div>
+                                <div class="module-actions">
+                                    <button class="btn btn-primary">
+                                        <i class="fas fa-play"></i>
+                                        Acessar
+                                    </button>
+                                    <button class="btn btn-outline">
+                                        <i class="fas fa-info-circle"></i>
+                                        Detalhes
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Section -->
+                <div class="content-section" id="search-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Consulta Avançada</h1>
+                        <div class="last-update">Sistema de busca integrada</div>
+                    </div>
+
+                    <div class="search-section">
+                        <h2 class="search-title">Consulta de Cidadão</h2>
+                        <div class="search-form">
+                            <input type="text" class="search-input" id="searchInput2" placeholder="Digite o BI/NUIT, nome ou dados biométricos...">
+                            <button class="btn btn-primary" id="searchBtn2">
+                                <i class="fas fa-search"></i>
+                                <span>Pesquisar</span>
+                            </button>
+                        </div>
+                        <div class="search-options">
+                            <div class="search-option active" data-type="all">Todos os campos</div>
+                            <div class="search-option" data-type="bi">BI/NUIT</div>
+                            <div class="search-option" data-type="name">Nome</div>
+                            <div class="search-option" data-type="biometric">Biometria</div>
+                        </div>
+                    </div>
+
+                    <div class="results-section" id="resultsSection2">
+                        <!-- Os resultados aparecerão aqui -->
+                    </div>
+                </div>
+
+                <!-- Reports Section -->
+                <div class="content-section" id="reports-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Relatórios e Estatísticas</h1>
+                        <div class="last-update">Última atualização: Hoje, 19:00 PM</div>
+                    </div>
+
+                    <!-- Cards de Relatórios -->
+                    <div class="reports-grid">
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <div class="report-title">Relatório Mensal</div>
+                            </div>
+                            <div class="report-description">
+                                Estatísticas completas do mês atual com análise comparativa.
+                            </div>
+                            <div class="report-actions">
+                                <button class="download-btn" data-report="monthly">
+                                    <i class="fas fa-download"></i>
+                                    Baixar Excel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                                <div class="report-title">Alertas de Segurança</div>
+                            </div>
+                            <div class="report-description">
+                                Relatório de incidentes e alertas de segurança do sistema.
+                            </div>
+                            <div class="report-actions">
+                                <button class="download-btn" data-report="security">
+                                    <i class="fas fa-download"></i>
+                                    Baixar Excel
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="report-card">
+                            <div class="report-header">
+                                <div class="report-icon">
+                                    <i class="fas fa-user-shield"></i>
+                                </div>
+                                <div class="report-title">Auditoria de Acesso</div>
+                            </div>
+                            <div class="report-description">
+                                Registro completo de acessos ao sistema e atividades dos usuários.
+                            </div>
+                            <div class="report-actions">
+                                <button class="download-btn" data-report="audit">
+                                    <i class="fas fa-download"></i>
+                                    Baixar Excel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gráficos Modernos -->
+                    <div class="charts-container">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Consultas por Mês</h3>
+                                <div class="chart-actions">
+                                    <button class="btn btn-outline" id="exportChart1">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="queriesChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Tipos de Alertas</h3>
+                                <div class="chart-actions">
+                                    <button class="btn btn-outline" id="exportChart2">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="alertsChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Mandados por Status</h3>
+                                <div class="chart-actions">
+                                    <button class="btn btn-outline" id="exportChart3">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="warrantsChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h3 class="chart-title">Atividade do Sistema</h3>
+                                <div class="chart-actions">
+                                    <button class="btn btn-outline" id="exportChart4">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="chart-wrapper">
+                                <canvas id="activityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Identification Section -->
+                <div class="content-section" id="identification-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Módulo de Identificação</h1>
+                        <div class="last-update">Sistema de identificação civil</div>
+                    </div>
+
+                    <div class="modules">
+                        <div class="module-card">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <i class="fas fa-id-card"></i>
+                                </div>
+                                <div class="module-title">Registo Civil</div>
+                            </div>
+                            <div class="module-description">
+                                Gestão completa de registos civis com emissão de documentos de identificação.
+                            </div>
+                            <div class="module-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-plus"></i>
+                                    Novo Registo
+                                </button>
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-search"></i>
+                                    Consultar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="module-card">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <i class="fas fa-passport"></i>
+                                </div>
+                                <div class="module-title">Documentos</div>
+                            </div>
+                            <div class="module-description">
+                                Emissão e controlo de documentos de identificação nacional.
+                            </div>
+                            <div class="module-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-print"></i>
+                                    Emitir BI
+                                </button>
+                                <button class="btn btn-outline">
+                                    <i class="fas fa-sync"></i>
+                                    Renovar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Criminal Records Section -->
+                <div class="content-section" id="criminal-records-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Antecedentes Criminais</h1>
+                        <div class="last-update">Base de dados nacional integrada</div>
+                    </div>
+
+                    <div class="search-section">
+                        <h2 class="search-title">Consulta de Antecedentes</h2>
+                        <div class="search-form">
+                            <input type="text" class="search-input" placeholder="BI/NUIT ou nome do cidadão...">
+                            <button class="btn btn-primary">
+                                <i class="fas fa-search"></i>
+                                <span>Consultar</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="modules">
+                        <div class="module-card">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <i class="fas fa-database"></i>
+                                </div>
+                                <div class="module-title">Base Nacional</div>
+                            </div>
+                            <div class="module-description">
+                                Acesso à base de dados nacional de antecedentes criminais de todas as instituições.
+                            </div>
+                            <div class="module-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-sync"></i>
+                                    Sincronizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warrants Section -->
+                <div class="content-section" id="warrants-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Gestão de Mandados</h1>
+                        <div class="last-update">Sistema centralizado de mandados</div>
+                    </div>
+
+                    <div class="stats-cards">
+                        <div class="stat-card">
+                            <div class="stat-icon primary">
+                                <i class="fas fa-file-contract"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number">42</div>
+                                <div class="stat-label">Mandados Ativos</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon warning">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number">15</div>
+                                <div class="stat-label">Por Executar</div>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon success">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="stat-content">
+                                <div class="stat-number">127</div>
+                                <div class="stat-label">Executados</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biometrics Section -->
+                <div class="content-section" id="biometrics-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Sistema Biométrico</h1>
+                        <div class="last-update">Identificação por características únicas</div>
+                    </div>
+
+                    <div class="modules">
+                        <div class="module-card">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <i class="fas fa-fingerprint"></i>
+                                </div>
+                                <div class="module-title">Verificação Digital</div>
+                            </div>
+                            <div class="module-description">
+                                Sistema de verificação por impressões digitais com alta precisão.
+                            </div>
+                            <div class="module-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-search"></i>
+                                    Verificar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="module-card">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                                <div class="module-title">Reconhecimento Facial</div>
+                            </div>
+                            <div class="module-description">
+                                Tecnologia de reconhecimento facial para identificação rápida.
+                            </div>
+                            <div class="module-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-camera"></i>
+                                    Capturar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alerts Section -->
+                <div class="content-section" id="alerts-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Sistema de Alertas</h1>
+                        <div class="last-update">Alertas e notificações em tempo real</div>
+                    </div>
+
+                    <div class="alerts-grid">
+                        <div class="alert-card">
+                            <div class="alert-header">
+                                <div class="alert-title">Tentativa de Acesso Não Autorizado</div>
+                                <div class="alert-time">Hoje, 18:23</div>
+                            </div>
+                            <div class="alert-description">
+                                Tentativa de acesso ao sistema com credenciais inválidas detectada no servidor principal.
+                            </div>
+                            <span class="alert-priority priority-high">ALTA PRIORIDADE</span>
+                        </div>
+
+                        <div class="alert-card warning">
+                            <div class="alert-header">
+                                <div class="alert-title">Sincronização Pendente</div>
+                                <div class="alert-time">Hoje, 16:45</div>
+                            </div>
+                            <div class="alert-description">
+                                Base de dados regional de Maputo necessita de sincronização com servidor central.
+                            </div>
+                            <span class="alert-priority priority-medium">MÉDIA PRIORIDADE</span>
+                        </div>
+
+                        <div class="alert-card info">
+                            <div class="alert-header">
+                                <div class="alert-title">Backup Concluído</div>
+                                <div class="alert-time">Hoje, 14:30</div>
+                            </div>
+                            <div class="alert-description">
+                                Backup automático do sistema concluído com sucesso. Todos os dados foram preservados.
+                            </div>
+                            <span class="alert-priority priority-low">BAIXA PRIORIDADE</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Section -->
+                <div class="content-section" id="settings-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Configurações do Sistema</h1>
+                        <div class="last-update">Configurações atualizáveis em tempo real</div>
+                    </div>
+
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3 class="settings-title">Preferências de Usuário</h3>
+                            <div class="setting-item">
+                                <span class="setting-label">Modo Escuro</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <span class="setting-label">Notificações por Email</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <span class="setting-label">Idioma: Português</span>
+                                <select class="form-input" style="width: 120px; padding: 0.5rem;">
+                                    <option>Português</option>
+                                    <option>English</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3 class="settings-title">Configurações de Segurança</h3>
+                            <div class="setting-item">
+                                <span class="setting-label">Autenticação de Dois Fatores</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <span class="setting-label">Log de Atividades</span>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <span class="setting-label">Tempo de Sessão: 30min</span>
+                                <select class="form-input" style="width: 120px; padding: 0.5rem;">
+                                    <option>15min</option>
+                                    <option selected>30min</option>
+                                    <option>1h</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Help Section -->
+                <div class="content-section" id="help-section">
+                    <div class="dashboard-header">
+                        <h1 class="dashboard-title">Central de Ajuda</h1>
+                        <div class="last-update">Documentação e suporte do sistema</div>
+                    </div>
+
+                    <div class="modules">
+                        <div class="module-card">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <i class="fas fa-book"></i>
+                                </div>
+                                <div class="module-title">Documentação</div>
+                            </div>
+                            <div class="module-description">
+                                Manual completo do usuário com instruções detalhadas de todas as funcionalidades do sistema.
+                            </div>
+                            <div class="module-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-download"></i>
+                                    Baixar PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="module-card">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                                <div class="module-title">Tutoriais em Vídeo</div>
+                            </div>
+                            <div class="module-description">
+                                Coleção de vídeos explicativos sobre como utilizar as principais funcionalidades do sistema.
+                            </div>
+                            <div class="module-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-play"></i>
+                                    Assistir
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="module-card">
+                            <div class="module-header">
+                                <div class="module-icon">
+                                    <i class="fas fa-headset"></i>
+                                </div>
+                                <div class="module-title">Suporte Técnico</div>
+                            </div>
+                            <div class="module-description">
+                                Entre em contato com nossa equipe de suporte para resolver dúvidas e problemas técnicos.
+                            </div>
+                            <div class="module-actions">
+                                <button class="btn btn-primary">
+                                    <i class="fas fa-envelope"></i>
+                                    Contatar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>SIG-Defesa</h3>
+                    <p>Sistema Integrado de Gestão para Defesa e Segurança Nacional. Desenvolvido pela MozTech Systems para fortalecer a segurança pública em Moçambique.</p>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Contactos</h3>
+                    <ul>
+                        <li>
+                            <a href="#">
+                                <i class="fas fa-envelope"></i>
+                                info@moztech.co.mz
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#">
+                                <i class="fas fa-phone"></i>
+                                +258 84 123 4567
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Maputo, Moçambique
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>Links Rápidos</h3>
+                    <ul>
+                        <li><a href="#"><i class="fas fa-angle-right"></i> Dashboard</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right"></i> Consultas</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right"></i> Relatórios</a></li>
+                        <li><a href="#"><i class="fas fa-angle-right"></i> Configurações</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>SIG-Defesa &copy; 2023 - Desenvolvido por MozTech Systems, LDA</p>
+                <p style="margin-top: 0.5rem;">Sistema Integrado de Gestão para Defesa e Segurança Nacional</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal de Biometria -->
+    <div class="modal" id="biometricModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Verificação Biométrica</h3>
+                <button class="modal-close" id="closeBiometricModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="biometric-container">
+                    <div class="biometric-icon">
+                        <i class="fas fa-fingerprint"></i>
+                    </div>
+                    <h3>Elton Mbangui</h3>
+                    <p>BI: 1102345678A</p>
+                    
+                    <div class="biometric-scan">
+                        <div class="biometric-scan-inner">
+                            <i class="fas fa-fingerprint"></i>
+                        </div>
+                    </div>
+                    
+                    <p>Digital sendo verificada...</p>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-success" id="verifyBiometric">
+                            <i class="fas fa-check"></i>
+                            Verificar Correspondência
+                        </button>
+                        <button class="btn btn-outline" id="cancelBiometric">
+                            <i class="fas fa-times"></i>
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados de usuários para demonstração
+        const demoUsers = {
+            'admin': { 
+                password: 'admin123', 
+                role: 'Administrador', 
+                name: 'João Jorge',
+                level: '',
+                avatarColor: 'linear-gradient(135deg, #e63946, #ff6b6b)'
+            },
+            'operador': { 
+                password: 'operador123', 
+                role: 'Operador', 
+                name: 'Osvaldo Nhampossa',
+                level: '',
+                avatarColor: 'linear-gradient(135deg, #2a9d8f, #2a9d8f)'
+            },
+            'visualizador': { 
+                password: 'visual123', 
+                role: 'Visualizador', 
+                name: 'Elton Mangue',
+                level: '',
+                avatarColor: 'linear-gradient(135deg, #e9c46a, #f4a261)'
+            }
+        };
+
+        // Elementos DOM
+        const loginContainer = document.getElementById('loginContainer');
+        const appContainer = document.getElementById('appContainer');
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const userTypes = document.querySelectorAll('.user-type');
+        const demoAccounts = document.querySelectorAll('.demo-account');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const currentUserName = document.getElementById('currentUserName');
+        const currentUserRole = document.getElementById('currentUserRole');
+        const userAvatar = document.getElementById('userAvatar');
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const navItems = document.querySelectorAll('.nav-item');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        let currentUserRoleType = 'admin';
+
+        // Seleção de tipo de usuário
+        userTypes.forEach(type => {
+            type.addEventListener('click', () => {
+                userTypes.forEach(t => t.classList.remove('active'));
+                type.classList.add('active');
+                currentUserRoleType = type.getAttribute('data-role');
+            });
+        });
+
+        // Preenchimento automático com contas de demonstração
+        demoAccounts.forEach(account => {
+            account.addEventListener('click', () => {
+                const user = account.getAttribute('data-user');
+                const pass = account.getAttribute('data-pass');
+                
+                usernameInput.value = user;
+                passwordInput.value = pass;
+                
+                // Define o tipo de usuário baseado na conta
+                userTypes.forEach(t => t.classList.remove('active'));
+                document.querySelector(`[data-role="${user}"]`).classList.add('active');
+                currentUserRoleType = user;
+            });
+        });
+
+        // Sistema de Login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+            
+            if (!username || !password) {
+                alert('Por favor, preencha todos os campos.');
+                return;
+            }
+            
+            // Simula processamento de login
+            loginBtn.innerHTML = '<div class="loading"></div> Autenticando...';
+            loginBtn.disabled = true;
+            
+            setTimeout(() => {
+                // Verifica credenciais
+                if (demoUsers[username] && demoUsers[username].password === password) {
+                    // Login bem-sucedido
+                    const user = demoUsers[username];
+                    
+                    // Atualiza interface com dados do usuário
+                    currentUserName.textContent = user.name;
+                    currentUserRole.textContent = `${user.role} | ${user.level}`;
+                    userAvatar.style.background = user.avatarColor;
+                    
+                    // Transição para o aplicativo principal
+                    loginContainer.style.display = 'none';
+                    appContainer.style.display = 'flex';
+                    
+                    // Mostra mensagem de boas-vindas
+                    // alert(`Bem-vindo, ${user.name}! Acesso concedido como ${user.role}.`);
+                } else {
+                    // Login falhou
+                    alert('Credenciais inválidas. Use uma das contas de demonstração.');
+                }
+                
+                // Restaura o botão
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Entrar no Sistema';
+                loginBtn.disabled = false;
+            }, 2000);
+        });
+
+        // Sistema de Logout
+        logoutBtn.addEventListener('click', () => {
+            if (confirm('Tem certeza que deseja sair do sistema?')) {
+                // Limpa campos de login
+                usernameInput.value = '';
+                passwordInput.value = '';
+                
+                // Volta para a tela de login
+                appContainer.style.display = 'none';
+                loginContainer.style.display = 'flex';
+                
+                alert('Sessão terminada com sucesso!');
+            }
+        });
+
+        // Navegação entre seções
+        navItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const section = item.getAttribute('data-section');
+                
+                if (section) {
+                    // Remove active class de todos os itens e seções
+                    navItems.forEach(nav => nav.classList.remove('active'));
+                    contentSections.forEach(sec => sec.classList.remove('active'));
+                    
+                    // Adiciona active class ao item clicado
+                    item.classList.add('active');
+                    
+                    // Mostra a seção correspondente
+                    const targetSection = document.getElementById(`${section}-section`);
+                    if (targetSection) {
+                        targetSection.classList.add('active');
+                        
+                        // Inicializar gráficos se for a seção de relatórios
+                        if (section === 'reports') {
+                            setTimeout(initCharts, 100);
+                        }
+                    }
+                    
+                    // Fecha o menu em mobile após clicar em um item
+                    if (window.innerWidth <= 1024) {
+                        sidebar.classList.remove('active');
+                    }
+                }
+            });
+        });
+
+        // Menu Toggle para mobile
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Fecha menu ao redimensionar a janela se for maior que 1024px
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 1024) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Funcionalidade de pesquisa
+        const searchBtn = document.getElementById('searchBtn');
+        const searchInput = document.getElementById('searchInput');
+        const resultsSection = document.getElementById('resultsSection');
+
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+
+        function performSearch() {
+            const query = searchInput.value.trim();
+            
+            if (query === '') {
+                alert('Por favor, digite um termo de pesquisa.');
+                return;
+            }
+            
+            // Simula carregamento
+            searchBtn.innerHTML = '<div class="loading"></div> Pesquisando...';
+            searchBtn.disabled = true;
+            
+            // Simula tempo de pesquisa
+            setTimeout(() => {
+                // Mostra resultados
+                resultsSection.style.display = 'block';
+                
+                // Restaura o botão
+                searchBtn.innerHTML = '<i class="fas fa-search"></i><span>Pesquisar</span>';
+                searchBtn.disabled = false;
+                
+                // Scroll para resultados
+                resultsSection.scrollIntoView({ behavior: 'smooth' });
+            }, 1500);
+        }
+
+        // Modal de biometria
+        const biometricBtn = document.getElementById('biometricBtn');
+        const biometricModal = document.getElementById('biometricModal');
+        const closeBiometricModal = document.getElementById('closeBiometricModal');
+        const cancelBiometric = document.getElementById('cancelBiometric');
+        const verifyBiometric = document.getElementById('verifyBiometric');
+
+        biometricBtn.addEventListener('click', () => {
+            biometricModal.style.display = 'flex';
+        });
+
+        closeBiometricModal.addEventListener('click', () => {
+            biometricModal.style.display = 'none';
+        });
+
+        cancelBiometric.addEventListener('click', () => {
+            biometricModal.style.display = 'none';
+        });
+
+        verifyBiometric.addEventListener('click', () => {
+            verifyBiometric.innerHTML = '<div class="loading"></div> Verificando...';
+            verifyBiometric.disabled = true;
+            
+            setTimeout(() => {
+                alert('Biometria verificada com sucesso! Correspondência: 98.7%');
+                biometricModal.style.display = 'none';
+                verifyBiometric.innerHTML = '<i class="fas fa-check"></i> Verificar Correspondência';
+                verifyBiometric.disabled = false;
+            }, 2000);
+        });
+
+        // Fecha modal ao clicar fora
+        window.addEventListener('click', (e) => {
+            if (e.target === biometricModal) {
+                biometricModal.style.display = 'none';
+            }
+        });
+
+        // NOVAS FUNCIONALIDADES: GRÁFICOS E RELATÓRIOS EXCEL
+        
+        // Inicializar gráficos quando a seção de relatórios for acessada
+        function initCharts() {
+            // Gráfico de Consultas por Mês
+            const queriesCtx = document.getElementById('queriesChart').getContext('2d');
+            const queriesChart = new Chart(queriesCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'],
+                    datasets: [{
+                        label: 'Consultas Realizadas',
+                        data: [1200, 1900, 1500, 2100, 1800, 2400, 2200, 2600, 2300, 2800, 2500, 3000],
+                        borderColor: '#1a3a6c',
+                        backgroundColor: 'rgba(26, 58, 108, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                drawBorder: false
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de Tipos de Alertas
+            const alertsCtx = document.getElementById('alertsChart').getContext('2d');
+            const alertsChart = new Chart(alertsCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Alto Risco', 'Médio Risco', 'Baixo Risco'],
+                    datasets: [{
+                        data: [15, 35, 50],
+                        backgroundColor: [
+                            '#e63946',
+                            '#e9c46a',
+                            '#2a9d8f'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de Mandados por Status
+            const warrantsCtx = document.getElementById('warrantsChart').getContext('2d');
+            const warrantsChart = new Chart(warrantsCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Ativos', 'Por Executar', 'Executados', 'Expirados'],
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: [42, 15, 127, 8],
+                        backgroundColor: [
+                            'rgba(26, 58, 108, 0.7)',
+                            'rgba(233, 196, 106, 0.7)',
+                            'rgba(42, 157, 143, 0.7)',
+                            'rgba(231, 111, 81, 0.7)'
+                        ],
+                        borderColor: [
+                            '#1a3a6c',
+                            '#e9c46a',
+                            '#2a9d8f',
+                            '#e76f51'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Gráfico de Atividade do Sistema
+            const activityCtx = document.getElementById('activityChart').getContext('2d');
+            const activityChart = new Chart(activityCtx, {
+                type: 'radar',
+                data: {
+                    labels: ['Consultas', 'Alertas', 'Mandados', 'Identificações', 'Biometrias', 'Relatórios'],
+                    datasets: [{
+                        label: 'Atividade do Mês',
+                        data: [85, 70, 60, 75, 65, 80],
+                        backgroundColor: 'rgba(26, 58, 108, 0.2)',
+                        borderColor: '#1a3a6c',
+                        pointBackgroundColor: '#1a3a6c',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#1a3a6c'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            angleLines: {
+                                display: true
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100
+                        }
+                    }
+                }
+            });
+
+            // Armazenar referências aos gráficos para exportação
+            window.charts = {
+                queries: queriesChart,
+                alerts: alertsChart,
+                warrants: warrantsChart,
+                activity: activityChart
+            };
+        }
+
+        // Função para exportar gráficos como imagem
+        function exportChart(chartId) {
+            const chart = window.charts[chartId];
+            if (chart) {
+                const link = document.createElement('a');
+                link.download = `grafico-${chartId}.png`;
+                link.href = chart.toBase64Image();
+                link.click();
+            }
+        }
+
+        // Função para gerar relatórios em Excel
+        function generateExcelReport(reportType) {
+            // Dados de exemplo para diferentes relatórios
+            const reportData = {
+                monthly: {
+                    filename: 'relatorio-mensal.xlsx',
+                    data: [
+                        ['Mês', 'Consultas', 'Alertas', 'Mandados'],
+                        ['Janeiro', 1200, 45, 12],
+                        ['Fevereiro', 1900, 52, 18],
+                        ['Março', 1500, 38, 15],
+                        ['Abril', 2100, 61, 22],
+                        ['Maio', 1800, 42, 16],
+                        ['Junho', 2400, 55, 25]
+                    ]
+                },
+                security: {
+                    filename: 'alertas-seguranca.xlsx',
+                    data: [
+                        ['Data', 'Tipo', 'Prioridade', 'Descrição'],
+                        ['2023-10-01', 'Acesso Não Autorizado', 'Alta', 'Tentativa de acesso com credenciais inválidas'],
+                        ['2023-10-05', 'Violação de Dados', 'Alta', 'Tentativa de acesso a dados restritos'],
+                        ['2023-10-12', 'Sincronização', 'Média', 'Falha na sincronização com servidor regional'],
+                        ['2023-10-18', 'Backup', 'Baixa', 'Backup automático concluído com sucesso'],
+                        ['2023-10-25', 'Acesso Suspeito', 'Alta', 'Múltiplas tentativas de acesso em horário incomum']
+                    ]
+                },
+                audit: {
+                    filename: 'auditoria-acesso.xlsx',
+                    data: [
+                        ['Usuário', 'Data/Hora', 'Ação', 'Módulo', 'IP'],
+                        ['admin', '2023-10-01 08:15', 'Login', 'Sistema', '192.168.1.100'],
+                        ['operador', '2023-10-01 08:20', 'Consulta', 'Cidadãos', '192.168.1.101'],
+                        ['visualizador', '2023-10-01 09:05', 'Visualização', 'Relatórios', '192.168.1.102'],
+                        ['admin', '2023-10-01 10:30', 'Configuração', 'Sistema', '192.168.1.100'],
+                        ['operador', '2023-10-01 11:15', 'Consulta', 'Antecedentes', '192.168.1.101']
+                    ]
+                }
+            };
+
+            const report = reportData[reportType];
+            if (!report) return;
+
+            // Criar planilha
+            const ws = XLSX.utils.aoa_to_sheet(report.data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Relatório");
+
+            // Gerar arquivo Excel
+            XLSX.writeFile(wb, report.filename);
+        }
+
+        // Event Listeners para exportação de gráficos
+        document.getElementById('exportChart1').addEventListener('click', () => exportChart('queries'));
+        document.getElementById('exportChart2').addEventListener('click', () => exportChart('alerts'));
+        document.getElementById('exportChart3').addEventListener('click', () => exportChart('warrants'));
+        document.getElementById('exportChart4').addEventListener('click', () => exportChart('activity'));
+
+        // Event Listeners para download de relatórios
+        document.querySelectorAll('.download-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const reportType = this.getAttribute('data-report');
+                generateExcelReport(reportType);
+            });
+        });
+    </script>
+</body>
+</html>
